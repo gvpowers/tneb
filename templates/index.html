@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}TN EB Calculator | Tamil Nadu Electricity Bill Calculator{% endblock %}
+{% block content %}
+<!-- HERO -->
+<section class="hero">
+    <div class="container hero-inner">
+        <p class="hero-eyebrow">TN EB Electricity Calculator</p>
+        <h1>TN EB Bill Calculator</h1>
+        <p class="hero-description">
+            Calculate your estimated Tamil Nadu electricity bill quickly using your
+            meter readings or consumed units.
+        </p>
+    </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="calc-section" id="calculator">
+    <div class="container">
+        <div class="card calc-card">
+            <div class="segmented" role="tablist" aria-label="Calculation method">
+                <button type="button" class="segment active"
+                        data-method="meter" role="tab" aria-selected="true">Meter Readings</button>
+                <button type="button" class="segment"
+                        data-method="units" role="tab" aria-selected="false">Consumed Units</button>
+            </div>
+
+            <form id="billForm" novalidate>
+                <div class="method-panel" data-panel="meter">
+                    <div class="form-group">
+                        <label for="previous">Previous Meter Reading</label>
+                        <input type="number" id="previous" name="previous"
+                               placeholder="Example: 30450.2"
+                               step="0.01" min="0" inputmode="decimal" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="current">Current Meter Reading</label>
+                        <input type="number" id="current" name="current"
+                               placeholder="Example: 30766.1"
+                               step="0.01" min="0" inputmode="decimal" required>
+                    </div>
+                    <p class="field-hint">Consumed units are calculated automatically:
+                        current reading − previous reading.</p>
+
+                    <div class="units-preview" id="unitsPreview" hidden aria-live="polite">
+                        <span class="units-preview-label">Consumed Units</span>
+                        <span class="units-preview-value" id="unitsPreviewValue">0.00 Units</span>
+                    </div>
+                </div>
+
+                <div class="method-panel" data-panel="units" hidden>
+                    <div class="form-group">
+                        <label for="units">Consumed Units</label>
+                        <input type="number" id="units" name="units"
+                               placeholder="Example: 315.9"
+                               step="0.01" min="0" inputmode="decimal"
+                               disabled required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-block btn-lg" id="calcBtn">Calculate Bill</button>
+                    <button type="button" class="btn btn-secondary btn-block" id="resetBtn">Reset</button>
+                </div>
+            </form>
+
+            <div class="error-box" id="errorBox" role="alert" hidden></div>
+
+            <!-- RESULT -->
+            <div class="result-card" id="resultCard" hidden>
+                <h2 class="result-title">Your Estimated Bill</h2>
+
+                <div class="result-head">
+                    <span class="result-label">Tariff</span>
+                    <span class="result-tariff" id="resTariff">—</span>
+                </div>
+                <div class="result-head">
+                    <span class="result-label">Consumed Units</span>
+                    <span class="result-units" id="resUnits">0.0 Units</span>
+                </div>
+
+                <dl class="result-lines">
+                    <div class="result-line">
+                        <dt>CC Charges</dt>
+                        <dd id="resCCCharges">₹0.00</dd>
+                    </div>
+                    <div class="result-line">
+                        <dt>Total Current Charges</dt>
+                        <dd id="resTotalCurrent">₹0.00</dd>
+                    </div>
+                    <div class="result-line subsidy">
+                        <dt>CC Subsidy (−)</dt>
+                        <dd id="resCCSubsidy">—</dd>
+                    </div>
+                    <div class="result-line">
+                        <dt>Net Current Charges</dt>
+                        <dd id="resNetCurrent">—</dd>
+                    </div>
+                    <div class="result-line subsidy">
+                        <dt>CC New Subsidy (<span id="resNewUnits">100</span> units) (−)</dt>
+                        <dd id="resNewSubsidy">—</dd>
+                    </div>
+                    <div class="result-line result-line-total">
+                        <dt>Net Amount</dt>
+                        <dd id="resNetAmount" class="result-charge">₹0.00</dd>
+                    </div>
+                </dl>
+
+                <div class="breakdown">
+                    <h3 class="block-title">Slabwise Calculation of CC Charges</h3>
+                    <table class="slab-table">
+                        <thead>
+                            <tr>
+                                <th>From Unit</th>
+                                <th>To Unit</th>
+                                <th class="align-right">Units</th>
+                                <th class="align-right">Rate</th>
+                                <th class="align-right">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resSlabBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="result-save" id="saveArea" hidden>
+                    {% if current_user.is_authenticated %}
+                        <button type="button" class="btn btn-primary btn-block" id="saveBtn">Save Calculation</button>
+                        <div class="save-confirm" id="saveMsg" hidden>✓ Calculation saved to your history</div>
+                    {% else %}
+                        <button type="button" class="btn btn-outline btn-block" id="saveLocalBtn">Save Calculation</button>
+                        <div class="save-confirm" id="saveLocalMsg" hidden>✓ Calculation saved on this device</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SAVED CALCULATIONS (browser history for anonymous, account link for logged-in) -->
+<section class="local-section" id="saved-calculations">
+    <div class="container container-narrow">
+        {% if current_user.is_authenticated %}
+        <div class="card local-account-card">
+            <h2 class="section-title">Saved Calculations</h2>
+            <p class="local-account-note">All your saved calculations live in your account history.</p>
+            <a class="btn btn-primary" href="{{ url_for('history') }}">View History</a>
+        </div>
+        {% else %}
+        <div class="history-header">
+            <div>
+                <h2 class="section-title">Saved on this device</h2>
+                <p class="page-subtitle">Calculations saved in this browser — no account needed.</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="landingClearLocalBtn" hidden>Clear All</button>
+        </div>
+        <div class="history-list" id="landingLocalList"></div>
+        <div class="card empty-state" id="landingLocalEmpty" hidden>
+            <p>No calculations saved on this device yet.</p>
+            <p class="empty-hint">Calculate a bill and tap "Save Calculation" to keep it here.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- TARIFF SLABS -->
+<section class="tariff-section" id="tariff-slabs">
+    <div class="container">
+        <h2 class="section-title">TN EB Tariff Slabs</h2>
+        <div class="tariff-grid tariff-grid-single">
+            <div class="card tariff-card">
+                <h3>Tariff LA1A — Domestic</h3>
+                <table class="tariff-table">
+                    <thead>
+                        <tr><th>From Unit</th><th>To Unit</th><th class="align-right">Rate</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>100</td><td class="align-right">₹0.00</td></tr>
+                        <tr><td>101</td><td>400</td><td class="align-right">₹4.70</td></tr>
+                        <tr><td>401</td><td>500</td><td class="align-right">₹6.30</td></tr>
+                        <tr><td>501</td><td>600</td><td class="align-right">₹8.40</td></tr>
+                        <tr><td>601</td><td>800</td><td class="align-right">₹9.45</td></tr>
+                        <tr><td>801</td><td>1000</td><td class="align-right">₹10.50</td></tr>
+                        <tr><td>1001</td><td>+</td><td class="align-right">₹11.55</td></tr>
+                    </tbody>
+                </table>
+                <p class="tariff-note">Charged slab by slab — never all units at the highest rate.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps-grid">
+            <div class="card step-card">
+                <div class="step-number">01</div>
+                <h3>Enter Reading</h3>
+                <p>Enter the previous and current meter readings, or directly enter consumed units.</p>
+            </div>
+            <div class="card step-card">
+                <div class="step-number">02</div>
+                <h3>Calculate Consumption</h3>
+                <p>The difference between the readings gives your consumed units.</p>
+            </div>
+            <div class="card step-card">
+                <div class="step-number">03</div>
+                <h3>Get Estimated Bill</h3>
+                <p>Your estimated energy charge is computed using the applicable TN EB slabs.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

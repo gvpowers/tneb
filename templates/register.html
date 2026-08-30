@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Register | TN EB Calculator{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+    <div class="card auth-card">
+        <div class="auth-brand">⚡ TN EB Calculator</div>
+        <div class="auth-icon">⚡</div>
+        <h1 class="auth-title">Create account</h1>
+        <p class="auth-subtitle">Save every calculation and keep your history.</p>
+
+        <form method="post" action="{{ url_for('register') }}" novalidate>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Choose a username"
+                       autocomplete="username" required autofocus
+                       value="{{ username or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="At least 6 characters"
+                       autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="confirm">Confirm Password</label>
+                <input type="password" id="confirm" name="confirm"
+                       placeholder="Repeat your password"
+                       autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+        </form>
+
+        <p class="auth-links">Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+        <p class="auth-links"><a href="{{ url_for('index') }}">← Back to calculator</a></p>
+    </div>
+</section>
+{% endblock %}

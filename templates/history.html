@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}History | TN EB Calculator{% endblock %}
+{% block content %}
+<section class="history-section">
+    <div class="container container-narrow">
+        <div class="history-header">
+            <div>
+                <h1 class="page-title">Calculation History</h1>
+                <p class="page-subtitle">Your saved calculations.</p>
+            </div>
+            {% if records %}
+            <form method="post" action="{{ url_for('clear_history') }}"
+                  onsubmit="return confirm('Clear all history? This cannot be undone.');">
+                <button type="submit" class="btn btn-danger btn-sm">Clear History</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if records %}
+        <div class="history-list">
+            {% for r in records %}
+            <article class="card history-card">
+                <div class="history-meta">
+                    <span class="history-date">{{ r.date }}</span>
+                    <span class="history-badge">{{ r.method_label }}</span>
+                    <span class="history-badge history-badge-tariff">Tariff {{ r.tariff }}</span>
+                    <span class="history-time">{{ r.time }}</span>
+                </div>
+
+                {% if r.method == 'meter' %}
+                <div class="history-readings">{{ r.previous }} → {{ r.current }}</div>
+                {% else %}
+                <div class="history-readings history-direct">Direct units</div>
+                {% endif %}
+
+                <div class="history-row">
+                    <span class="history-units">{{ r.units }} Units</span>
+                    <span class="history-charge">{{ r.charge }}</span>
+                </div>
+
+                <form method="post" action="{{ url_for('delete_record', record_id=r.id) }}"
+                      class="delete-form" onsubmit="return confirm('Delete this calculation?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card empty-state">
+            <p>No calculations yet.</p>
+            <p class="empty-hint">Calculate a bill and it will appear here.</p>
+            <a class="btn btn-primary" href="{{ url_for('calculator') }}">Go to Calculator</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} | TN EB Calculator{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+    <div class="card auth-card">
+        <div class="auth-icon">{{ code }}</div>
+        <h1 class="auth-title">Oops</h1>
+        <p class="auth-subtitle">{{ message }}</p>
+        <a class="btn btn-primary btn-block btn-lg" href="{{ url_for('index') }}">Go Back Home</a>
+    </div>
+</section>
+{% endblock %}

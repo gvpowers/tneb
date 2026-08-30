@@ -1,0 +1,107 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Calculate and keep track of your Tamil Nadu electricity usage.">
+    <meta name="theme-color" content="#F5F1E7">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>{% block title %}TN EB Calculator{% endblock %}</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}?v=6">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=6">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="brand">
+                <span class="brand-badge">âš¡</span>
+                <span>TN EB Calculator</span>
+            </a>
+
+            <button type="button" class="nav-toggle" id="navToggle"
+                    aria-label="Toggle navigation" aria-expanded="false"
+                    aria-controls="siteNav">
+                <span class="nav-toggle-line"></span>
+                <span class="nav-toggle-line"></span>
+                <span class="nav-toggle-line"></span>
+            </button>
+
+            <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('calculator') }}"
+                       class="{{ 'active' if request.endpoint in ('index', 'calculator') else '' }}">Calculator</a>
+                    <a href="{{ url_for('history') }}"
+                       class="{{ 'active' if request.endpoint in ('history', 'delete_record', 'clear_history') else '' }}">History</a>
+                    <form method="post" action="{{ url_for('logout') }}" class="nav-form">
+                        <button type="submit" class="nav-link-btn">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('calculator') }}"
+                       class="{{ 'active' if request.endpoint in ('index', 'calculator') else '' }}">Calculator</a>
+                    <a href="{{ url_for('calculator') }}#tariff-slabs">Tariff Slabs</a>
+                    <a href="{{ url_for('calculator') }}#how-it-works">How It Works</a>
+                    <a href="{{ url_for('my_calculations') }}"
+                       class="{{ 'active' if request.endpoint == 'my_calculations' else '' }}">My Calculations</a>
+                    <a href="{{ url_for('login') }}"
+                       class="{{ 'active' if request.endpoint == 'login' else '' }}">Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="container flash-wrap">
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Â© 2026 TN EB Calculator</p>
+            <p class="footer-note">Estimated electricity charges based on configured tariff rates.</p>
+            <p class="footer-disclaimer">
+                This calculator provides an estimate of energy charges. Actual electricity bills may
+                include fixed charges, taxes, government adjustments, subsidies, or other applicable
+                charges. This is not an official government billing service.
+            </p>
+        </div>
+    </footer>
+
+<!-- PWA download popup -->
+    <div class="install-overlay" id="installOverlay" hidden aria-hidden="true">
+        <div class="card install-modal" role="dialog" aria-modal="true"
+             aria-labelledby="installTitle">
+            <button type="button" class="install-close" id="installClose"
+                    aria-label="Close">×</button>
+            <div class="install-icon">⚡</div>
+            <h2 id="installTitle">Download the TN EB Calculator app</h2>
+            <p class="install-text" id="installText">
+                Install on this phone to open the calculator with one tap,
+                even without internet.
+            </p>
+            <ol class="install-steps" id="installSteps" hidden></ol>
+            <div class="install-actions">
+                <button type="button" class="btn btn-primary" id="installConfirm">Install App</button>
+                <button type="button" class="btn btn-secondary" id="installLater">Not now</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=6"></script>
+</body>
+</html>
+
+
+

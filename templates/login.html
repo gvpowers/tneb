@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Login | TN EB Calculator{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+    <div class="card auth-card">
+        <div class="auth-brand">⚡ TN EB Calculator</div>
+        <div class="auth-icon">⚡</div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-subtitle">Login to save and manage your calculation history.</p>
+
+        <form method="post"
+              action="{{ url_for('login', next=next) if next else url_for('login') }}" novalidate>
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Enter your username"
+                       autocomplete="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Login</button>
+        </form>
+
+        <p class="auth-links">Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </p>
+        <p class="auth-links"><a href="{{ url_for('index') }}">← Back to calculator</a></p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}My Calculations | TN EB Calculator{% endblock %}
+{% block content %}
+<section class="history-section">
+    <div class="container container-narrow">
+        <div class="history-header">
+            <div>
+                <h1 class="page-title">My Calculations</h1>
+                <p class="page-subtitle">Saved privately on this device
+                    {% if not current_user.is_authenticated %}
+                    — no account needed. Login to sync to your server history.
+                    {% endif %}
+                </p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="clearLocalBtn"
+                    hidden>Clear All</button>
+        </div>
+
+        <div class="history-list" id="localHistoryList"></div>
+
+        <div class="card empty-state" id="localEmpty" hidden>
+            <p>No calculations saved on this device yet.</p>
+            <p class="empty-hint">Calculate a bill and tap "Save Calculation" to keep it here.</p>
+            <a class="btn btn-primary" href="{{ url_for('calculator') }}">Go to Calculator</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
